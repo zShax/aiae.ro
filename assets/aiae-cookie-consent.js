@@ -172,17 +172,19 @@
   });
 
   /**
-   * `shouldShowBanner()` rămâne `true` pe aiae.ro chiar și după ce vizitatorul a
-   * ales (consimțământul e salvat, `currentVisitorConsent()` îl returnează, iar
-   * `shouldShowGDPRBanner()` / `shouldShowCCPABanner()` dau `false`), deci
-   * bannerul reapărea la fiecare vizită. Folosim direct cele două verificări
-   * pe regim; `shouldShowBanner()` rămâne doar ca rezervă dacă ele lipsesc.
+   * Nu ne bazăm pe `shouldShowBanner()` / `shouldShowGDPRBanner()`: ambele
+   * depind de `display_banner`, o setare a bannerului NATIV Shopify.
+   *  - cu bannerul nativ pornit, `shouldShowBanner()` e mereu `true`, chiar și
+   *    după ce vizitatorul a ales (bannerul reapărea la fiecare vizită);
+   *  - cu bannerul nativ oprit din Admin, ambele sunt mereu `false`
+   *    (bannerul nostru nu mai apărea deloc).
+   * Singura sursă fiabilă este alegerea salvată: `getTrackingConsent()`
+   * întoarce `no_interaction` cât timp vizitatorul n-a ales nimic și
+   * `yes` / `no` după ce a ales.
    */
   function needsDecision() {
-    var hasGdpr = typeof privacy.shouldShowGDPRBanner === 'function';
-    var hasCcpa = typeof privacy.shouldShowCCPABanner === 'function';
-    if (hasGdpr || hasCcpa) {
-      return (hasGdpr && privacy.shouldShowGDPRBanner()) || (hasCcpa && privacy.shouldShowCCPABanner());
+    if (typeof privacy.getTrackingConsent === 'function') {
+      return privacy.getTrackingConsent() === 'no_interaction';
     }
     return typeof privacy.shouldShowBanner !== 'function' || privacy.shouldShowBanner();
   }
