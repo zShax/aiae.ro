@@ -168,8 +168,22 @@
       return;
     }
     syncCheckboxes();
-    if (typeof privacy.shouldShowBanner !== 'function' || privacy.shouldShowBanner()) {
-      showBanner();
-    }
+    if (needsDecision()) showBanner();
   });
+
+  /**
+   * `shouldShowBanner()` rămâne `true` pe aiae.ro chiar și după ce vizitatorul a
+   * ales (consimțământul e salvat, `currentVisitorConsent()` îl returnează, iar
+   * `shouldShowGDPRBanner()` / `shouldShowCCPABanner()` dau `false`), deci
+   * bannerul reapărea la fiecare vizită. Folosim direct cele două verificări
+   * pe regim; `shouldShowBanner()` rămâne doar ca rezervă dacă ele lipsesc.
+   */
+  function needsDecision() {
+    var hasGdpr = typeof privacy.shouldShowGDPRBanner === 'function';
+    var hasCcpa = typeof privacy.shouldShowCCPABanner === 'function';
+    if (hasGdpr || hasCcpa) {
+      return (hasGdpr && privacy.shouldShowGDPRBanner()) || (hasCcpa && privacy.shouldShowCCPABanner());
+    }
+    return typeof privacy.shouldShowBanner !== 'function' || privacy.shouldShowBanner();
+  }
 })();
